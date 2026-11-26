@@ -1,0 +1,12 @@
+# sudoers 模板：允许普通用户免密调用固定入口 tunctl
+#
+# 安装：sudo install -m 0440 -o root -g wheel sudoers.example /etc/sudoers.d/com-sean-managed-tun
+# 校验：sudo visudo -c        （必须显示 parsed OK 才生效）
+#
+# 要点：
+# 1. 只授权「固定路径的单个可执行文件」，不授权任意命令或 shell。
+# 2. 该文件必须 root:wheel 0440；权限过宽 sudo 会直接忽略（报 bad permissions）。
+# 3. 被授权的脚本所在目录必须 root 拥有且不可被普通用户写入
+#    （/Library/PrivilegedHelperTools 满足），否则 sudo 会拒绝执行。
+
+<USER> ALL=(root) NOPASSWD: /Library/PrivilegedHelperTools/com.sean.managed-tun/tunctl

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fixed installed entrypoint; never pass arbitrary arguments to a root shell.
+exec /usr/bin/sudo -n /Library/PrivilegedHelperTools/com.sean.managed-tun/tunctl "$@"
