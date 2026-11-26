@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile supervisor
+        run: python -m py_compile src/managed_tun.py
+
+      - name: Shell syntax (watchdog, entrypoint, deploy)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y zsh >/dev/null
+          zsh -n src/tun-autostart.sh
+          zsh -n install/deploy-managed-tun.sh
+
+      - name: Guard against committed secrets and absolute home paths
+        run: |
+          set -e
+          if grep -rnE "/Users/[a-z0-9_.-]+/" src install --include='*' | grep -v '/Users/example'; then
+            echo "::error::absolute home path found"; exit 1
+          fi
+          if grep -rniE "(password|token|uuid)[[:space:]]*=[[:space:]]*['\"][^'\"]{8,}" src install; then
+            echo "::error::possible secret literal"; exit 1
+          fi
